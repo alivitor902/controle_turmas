@@ -1,0 +1,32 @@
+O projeto demonstra o conceito de Composição (um objeto "tem" outros objetos) principalmente na classe Turma:
+Uma Turma é composta por uma Disciplina e um Professor (relacionamento 1:1).Uma Turma contém uma lista (ArrayList) de objetos Aluno e uma lista de objetos Avaliacao (relacionamento 1:N).
+
+2. Uso de Estruturas de Dados (ArrayList)
+O requisito de usar ArrayList para armazenar os objetos principais é atendido pela classe EscolaService.java.
+A classe EscolaService atua como um "repositório" em memória, mantendo listas privadas (List<Aluno>, List<Professor>, List<Disciplina>, List<Turma>) para armazenar todas as instâncias criadas.
+A classe Turma utiliza ArrayList<Aluno> e ArrayList<Avaliacao> para gerenciar os alunos matriculados e as notas lançadas naquela turma específica.
+
+3. Lógica de Negócio (EscolaService.java)
+A classe EscolaService é o coração do sistema, onde as operações que envolvem múltiplas classes são executadas, garantindo a integridade dos dados.
+Funcionalidade Principal: Matrícula
+O método matricularAlunoEmTurma(int alunoId, int turmaId) demonstra a lógica de negócio e o uso da exceção personalizada:
+Busca de Entidades: Utiliza métodos auxiliares (buscarAlunoPorId, buscarTurmaPorId) que retornam um Optional para encontrar as entidades. Se não encontrar, lança uma MatriculaException.
+Validação de Capacidade: Verifica se a turma está cheia (turma.estaCheia()). Se estiver, lança uma MatriculaException com a mensagem de erro apropriada.
+Validação de Duplicidade: Verifica se o aluno já está matriculado na turma. Se sim, lança uma MatriculaException.
+Execução: Se todas as validações passarem, chama turma.matricular(aluno) para adicionar o aluno à lista da turma.
+Funcionalidade Principal: Lançamento de Nota
+O método lancarNota(int alunoId, int turmaId, double nota) também aplica regras de negócio:
+Busca de Entidades: Busca o aluno e a turma, lançando MatriculaException se não encontrados.
+Validação de Matrícula: Verifica se o aluno está de fato matriculado na turma antes de permitir o lançamento da nota. Se não estiver, lança MatriculaException.
+Criação de Avaliação: Cria um novo objeto Avaliacao e o anexa à lista de avaliações da Turma.
+
+4. Tratamento de Exceções
+O projeto cumpre o requisito de implementar tratamento de exceções em dois níveis:
+A. Exceção Personalizada (MatriculaException.java)
+É uma exceção checada (extends Exception), forçando o código que a chama a tratá-la (com try/catch ou throws).
+É lançada na camada de serviço (EscolaService) sempre que uma regra de negócio é violada (aluno/turma não encontrado, turma cheia, aluno não matriculado).
+B. Tratamento de Erros de Entrada (Main.java)
+A classe Main utiliza blocos try/catch para garantir que o programa não quebre devido a entradas inválidas do usuário:
+Menu Principal: O bloco try/catch principal no método main captura NumberFormatException caso o usuário digite texto em vez de um número para a opção do menu.
+Métodos de Operação: Os métodos criarTurma, matricularAluno e lancarNota também usam try/catch para capturar NumberFormatException ao tentar converter IDs ou notas digitadas pelo usuário.
+Captura da Exceção de Negócio: Os métodos matricularAluno e lancarNota contêm um bloco try/catch interno que captura especificamente a MatriculaException lançada pelo EscolaService, exibindo uma mensagem amigável ao usuário.
